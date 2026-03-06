@@ -97,6 +97,25 @@ app.put('/api/libros/:id',(req,res)=>{
     res.status(200),json({status:200,message:'Libro actualizado exitosamente'})
 });
 
+app.post('/api/libros',(req,res)=>{
+    const libro = req.body;
+    
+    if(!libro.titulo || !libro.autorID || !libro.aniPublicacion || !libro.ISBN || !libro.genero || !libro.estado){
+       return res.status(400).json({status:400,message:'Todos los campos son obligatorios...'}); 
+    }
+
+    const sql = 'INSERT INTO Libro (Titulo, Anio Publicacion, Genero, Estado, ISBN, AutorID) VALUES(?,?,?,?,?,?,)'
+    
+    pool.query(sql,[libro.Nombre, libro.aniPublicacion, libro.Genero, libro.Estado, libro.ISBN, libro.AutorId],(error,results)=>{
+        if(error){
+            console.log('Existe un error en la consulta SQL');
+            res.status(500).json({ status: 500, message: "Error en la consulta SQL" });
+        }else{
+            libro.id = results.insertId;//Me devuelve el ID con el que se inserto el libro en linea 61
+            res.status(200).json({ status: 200, message: "Success", data: results });
+        }
+    })
+});
 
 app.listen(PORT, () => {
   console.log(`Servidor escuchando en http://localhost${PORT}`);
